@@ -1,0 +1,11 @@
+
+Installing your app onto an Atlassian site.
+Press Ctrl+C to cancel.
+
+Your app will be installed with the following scopes:
+- read:jira-work
+
+Installing your app in Jira on to development...
+✔ Install in Jira complete!
+
+Your app in the development environment is now installed in Jira on erjeganteng3.atlassian.net. You can install the app into other Atlassian apps by running the forge install command again.

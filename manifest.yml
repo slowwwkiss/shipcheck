@@ -1,0 +1,115 @@
+# ShipCheck — Release Readiness for Jira
+# Atlassian Codegeist 2026 — Apps for Software Teams + Best app with Atlassian MCP
+# app.id below is the registered app ID (forge register, 27 Nov 2026).
+modules:
+  jira:issuePanel:
+    - key: shipcheck-issue-panel
+      resource: issue-panel
+      resolver:
+        function: ui-resolver
+      render: native
+      title: ShipCheck
+      icon: https://raw.githubusercontent.com/primer/octicons/main/icons/check-16.svg
+      description: Release readiness for this issue — blockers, owner, evidence.
+  jira:projectPage:
+    - key: shipcheck-project-page
+      resource: project-page
+      resolver:
+        function: ui-resolver
+      render: native
+      title: ShipCheck
+      icon: https://raw.githubusercontent.com/primer/octicons/main/icons/check-16.svg
+      description: Release readiness for this project — pick a version, run the check.
+  rovo:mcp:
+    - key: shipcheck-mcp
+      name: ShipCheck MCP
+      tools:
+        - get-release-readiness
+        - get-issue-blockers
+        - list-open-blockers
+  action:
+    - key: get-release-readiness
+      name: Get release readiness
+      function: release-readiness-fn
+      actionVerb: GET
+      description: >
+        Check whether a Jira release version is ready to ship. Returns READY,
+        NOT_READY, CANNOT_ASSESS or EMPTY_SCOPE, plus unresolved blockers,
+        issues with no owner, issues with no evidence and open work.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example PROJ.
+        versionName:
+          title: Version name
+          type: string
+          required: true
+          description: The fixVersion name of the release, for example 2.4.0.
+    - key: get-issue-blockers
+      name: Get blockers for an issue
+      function: get-issue-blockers-fn
+      actionVerb: GET
+      description: >
+        List everything blocking one Jira issue from shipping: unresolved issues
+        that block it, whether it has an owner, and whether it has evidence.
+        Records the user cannot access are reported as not assessed, never
+        invented.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example PROJ-123.
+    - key: list-open-blockers
+      name: List open blockers in a release
+      function: list-open-blockers-fn
+      actionVerb: GET
+      description: >
+        List only the unresolved blockers and open work in a Jira release
+        version, compact, with links. Use it for a quick daily stand-up check of
+        what still stands between the team and shipping.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example PROJ.
+        versionName:
+          title: Version name
+          type: string
+          required: true
+          description: The fixVersion name of the release, for example 2.4.0.
+  function:
+    - key: ui-resolver
+      handler: ui-resolver.handler
+    - key: release-readiness-fn
+      handler: mcp-resolver.getReleaseReadiness
+    - key: get-issue-blockers-fn
+      handler: mcp-resolver.getIssueBlockers
+    - key: list-open-blockers-fn
+      handler: mcp-resolver.listOpenBlockers
+resources:
+  - key: issue-panel
+    path: src/frontend/issue-panel.tsx
+  - key: project-page
+    path: src/frontend/project-page.tsx
+permissions:
+  scopes:
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/71f3404f-d2a3-4728-917d-5d45e4eac32e
+  licensing:
+    enabled: false
+  rovo:
+    tag: shipchk
+    description: Release readiness checks for Jira versions, exposed as MCP tools.
+    keywords:
+      - release-readiness
+      - jira
+      - blockers
